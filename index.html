@@ -1,0 +1,160 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000; min-height: 14.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;style&gt;</span></p>
+<p class="p1"><span class="s1">body {margin:0; background:#0b1a2a; color:white; text-align:center;}</span></p>
+<p class="p1"><span class="s1">canvas {background:#1e6f5c; touch-action:none;}</span></p>
+<p class="p1"><span class="s1">button, select {margin:5px; padding:8px;}</span></p>
+<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;h3&gt;ソフテニ ダブルス戦術&lt;/h3&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;canvas id="court" width="350" height="600"&gt;&lt;/canvas&gt;&lt;br&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">角度：</span></p>
+<p class="p1"><span class="s1">&lt;input type="range" min="5" max="50" value="15" id="angle"&gt;&lt;br&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">球種：</span></p>
+<p class="p1"><span class="s1">&lt;select id="shot"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;option value="flat"&gt;フラット&lt;/option&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;option value="lob"&gt;ロブ&lt;/option&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;option value="midlob"&gt;中ロブ&lt;/option&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;option value="slice"&gt;スライス&lt;/option&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/select&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;br&gt;</span></p>
+<p class="p1"><span class="s1">&lt;label&gt;&lt;input type="checkbox" id="cross" checked&gt;クロス&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1">&lt;label&gt;&lt;input type="checkbox" id="straight" checked&gt;ストレート&lt;/label&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;script&gt;</span></p>
+<p class="p1"><span class="s1">const canvas = document.getElementById("court");</span></p>
+<p class="p1"><span class="s1">const ctx = canvas.getContext("2d");</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">let hit = {x:175, y:100}; // 相手後衛（打点）</span></p>
+<p class="p1"><span class="s1">let enemyFront = {x:250, y:250};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">let dragging = null;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">canvas.addEventListener("touchstart", e=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const rect = canvas.getBoundingClientRect();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let x = e.touches[0].clientX - rect.left;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let y = e.touches[0].clientY - rect.top;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(dist(x,y,hit)&lt;20) dragging="hit";</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>else if(dist(x,y,enemyFront)&lt;20) dragging="enemyFront";</span></p>
+<p class="p1"><span class="s1">});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">canvas.addEventListener("touchmove", e=&gt;{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!dragging) return;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const rect = canvas.getBoundingClientRect();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let x = e.touches[0].clientX - rect.left;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let y = e.touches[0].clientY - rect.top;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(dragging==="hit"){ hit.x=x; hit.y=y;}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(dragging==="enemyFront"){ enemyFront.x=x; enemyFront.y=y;}</span></p>
+<p class="p1"><span class="s1">});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">canvas.addEventListener("touchend", ()=&gt;dragging=null);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function dist(x1,y1,x2,y2){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>return Math.hypot(x1-x2,y1-y2);</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">// AI前衛ポジション</span></p>
+<p class="p1"><span class="s1">function getFrontPosition(){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let x = (hit.x + 175)/2;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// 球種で前後調整</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let shot = document.getElementById("shot").value;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let y = 300;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(shot==="lob") y = 260;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(shot==="midlob") y = 280;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(shot==="slice") y = 310;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>return {x,y};</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function draw(){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.clearRect(0,0,350,600);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let myBack = {x:175, y:500};</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let myFront = getFrontPosition();</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let angle = document.getElementById("angle").value;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let width = Math.tan(angle*Math.PI/180)*(myFront.y-hit.y);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// 守備範囲</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.fillStyle="rgba(255,200,0,0.3)";</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.beginPath();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.moveTo(hit.x, hit.y);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.lineTo(myFront.x-width, myFront.y);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.lineTo(myFront.x+width, myFront.y);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.fill();</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// コース表示</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(document.getElementById("cross").checked){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>drawLine(myBack.x, myBack.y, hit.x, hit.y, "cyan");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(document.getElementById("straight").checked){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>drawLine(myBack.x, myBack.y, myBack.x, hit.y, "white");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// 球種（見た目変化）</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let shot = document.getElementById("shot").value;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(shot==="lob"){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ctx.strokeStyle="yellow";</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ctx.beginPath();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ctx.arc(175,300,150,Math.PI,0);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ctx.stroke();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// プレイヤー</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>drawCircle(hit.x, hit.y, "red"); // 相手後衛</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>drawCircle(enemyFront.x, enemyFront.y, "blue"); // 相手前衛</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>drawCircle(myBack.x, myBack.y, "white"); // 自分後衛</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>drawCircle(myFront.x, myFront.y, "yellow"); // 自分前衛</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>requestAnimationFrame(draw);</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function drawLine(x1,y1,x2,y2,color){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.strokeStyle=color;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.beginPath();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.moveTo(x1,y1);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.lineTo(x2,y2);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.stroke();</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function drawCircle(x,y,color){</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.fillStyle=color;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.beginPath();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.arc(x,y,10,0,Math.PI*2);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>ctx.fill();</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">draw();</span></p>
+<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
